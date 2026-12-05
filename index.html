@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANADERIA ESPEJO - Sistema de Gestión y POS</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for beautiful graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Responsive Mobile Header -->
+    <header class="mobile-header">
+        <div class="brand" style="padding: 0;">
+            <div class="brand-logo" style="width: 32px; height: 32px; border-radius: 8px;">
+                <i data-lucide="croissant" style="width: 18px; height: 18px;"></i>
+            </div>
+            <div class="brand-info">
+                <h2 style="font-size: 1rem;">Panadería Espejo</h2>
+            </div>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-toggle">
+            <i data-lucide="menu"></i>
+        </button>
+    </header>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="app-sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="croissant"></i>
+                </div>
+                <div class="brand-info">
+                    <h2>Panadería Espejo</h2>
+                    <span>Panadería & POS</span>
+                </div>
+            </div>
+            
+            <nav class="nav-links">
+                <li class="nav-item active" data-target="dashboard-view">
+                    <button>
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </button>
+                </li>
+                <li class="nav-item" data-target="pos-view">
+                    <button>
+                        <i data-lucide="shopping-cart"></i>
+                        <span>Punto de Venta</span>
+                    </button>
+                </li>
+                <li class="nav-item" data-target="inventory-view">
+                    <button>
+                        <i data-lucide="package"></i>
+                        <span>Inventario / Mermas</span>
+                    </button>
+                </li>
+                <li class="nav-item" data-target="orders-view">
+                    <button>
+                        <i data-lucide="calendar"></i>
+                        <span>Pedidos Especiales</span>
+                    </button>
+                </li>
+                <li class="nav-item" data-target="settings-view">
+                    <button>
+                        <i data-lucide="settings"></i>
+                        <span>Ajustes</span>
+                    </button>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="theme-toggle-btn">
+                    <span>
+                        <i data-lucide="sun" id="theme-icon-light"></i>
+                        <i data-lucide="moon" id="theme-icon-dark" style="display: none;"></i>
+                        <span id="theme-text">Modo Claro</span>
+                    </span>
+                    <i data-lucide="refresh-cw" style="width: 12px; height: 12px; opacity: 0.5;"></i>
+                </button>
+                
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <div class="user-details">
+                        <span class="name">Administrador</span>
+                        <span class="role">Panadería Espejo</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            
+            <!-- Navbar de cabecera -->
+            <header class="top-navbar">
+                <div class="page-title">
+                    <h1 id="view-title">Dashboard principal</h1>
+                    <span id="view-subtitle">Resumen diario del negocio</span>
+                </div>
+                
+                <div class="navbar-right">
+                    <div class="clock-widget">
+                        <i data-lucide="clock"></i>
+                        <span id="live-clock">00:00:00 - 00/00/0000</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Área de Vistas Dinámicas -->
+            <div class="view-area">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section class="view-panel active" id="dashboard-view">
+                    <!-- Metric Cards -->
+                    <div class="grid-stats">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="label">Ventas del Día</span>
+                                <span class="value" id="stat-sales-today">$0.00</span>
+                                <span class="sub-label" id="stat-sales-count">0 transacciones</span>
+                            </div>
+                            <div class="stat-icon primary">
+                                <i data-lucide="dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="label">Pedidos Especiales</span>
+                                <span class="value" id="stat-pending-orders">0</span>
+                                <span class="sub-label">Pendientes de entrega</span>
+                            </div>
+                            <div class="stat-icon warning">
+                                <i data-lucide="truck"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="label">Mermas Registradas</span>
+                                <span class="value" id="stat-waste-today">$0.00</span>
+                                <span class="sub-label">Pérdida estimada hoy</span>
+                            </div>
+                            <div class="stat-icon danger">
+                                <i data-lucide="trash-2"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="label">Alertas de Stock</span>
+                                <span class="value" id="stat-low-stock">0</span>
+                                <span class="sub-label">Productos bajo el mínimo</span>
+                            </div>
+                            <div class="stat-icon info">
+                                <i data-lucide="alert-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Warning Banner -->
+                    <div class="stock-warning-banner" id="dashboard-stock-banner" style="display: none;">
+                        <i data-lucide="alert-circle"></i>
+                        <span><strong>¡Atención!</strong> Tienes productos con niveles de inventario críticamente bajos. Revisa la pestaña de Inventario.</span>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid-dashboard-charts">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3><i data-lucide="trending-up"></i> Ventas de la Semana</h3>
+                                <span class="badge success">Semana Actual</span>
+                            </div>
+                            <div style="position: relative; height: 300px; width: 100%;">
+                                <canvas id="chart-sales"></canvas>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3><i data-lucide="pie-chart"></i> Productos más vendidos</h3>
+                            </div>
+                            <div style="position: relative; height: 300px; width: 100%;">
+                                <canvas id="chart-categories"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table of Recent Sales & Quick Operations -->
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h3><i data-lucide="history"></i> Últimas Ventas Realizadas</h3>
+                            <button class="btn btn-secondary btn-sm" id="btn-view-all-sales">Ver todo</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="custom-table" id="table-recent-sales">
+                                <thead>
+                                    <tr>
+                                        <th>Hora</th>
+                                        <th>Monto Total</th>
+                                        <th>Pago</th>
+                                        <th>Productos</th>
+                                        <th>Estado</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; color: var(--text-muted);">Cargando historial...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. POINT OF SALE (POS) VIEW -->
+                <section class="view-panel" id="pos-view">
+                    <div class="pos-layout">
+                        <!-- Left Products Catalog -->
+                        <div class="pos-products">
+                            <div class="pos-filter-bar">
+                                <div class="pos-search-wrapper">
+                                    <i data-lucide="search"></i>
+                                    <input type="text" id="pos-search-input" placeholder="Buscar pan, pastel, café...">
+                                </div>
+                                <div class="pos-categories" id="pos-categories-tabs">
+                                    <button class="category-tab active" data-category="all">Todos</button>
+                                    <button class="category-tab" data-category="Panes">Panes</button>
+                                    <button class="category-tab" data-category="Pasteles">Pasteles</button>
+                                    <button class="category-tab" data-category="Cafetería">Cafetería</button>
+                                    <button class="category-tab" data-category="Repostería">Repostería</button>
+                                </div>
+                            </div>
+                            
+                            <div class="products-grid" id="pos-products-grid">
+                                <!-- Dynamic product cards -->
+                            </div>
+                        </div>
+
+                        <!-- Right Shopping Cart Panel -->
+                        <div class="cart-panel">
+                            <div class="cart-header">
+                                <h3><i data-lucide="shopping-bag"></i> Carrito de Compras</h3>
+                                <button class="cart-clear-btn" id="btn-clear-cart">
+                                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                    Limpiar
+                                </button>
+                            </div>
+                            
+                            <div class="cart-items" id="cart-items-container">
+                                <!-- Dynamic cart items or empty state -->
+                                <div class="cart-empty">
+                                    <i data-lucide="shopping-basket"></i>
+                                    <p>El carrito está vacío.<br>Haz clic en los productos para agregarlos.</p>
+                                </div>
+                            </div>
+
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <span id="cart-subtotal">$0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>IVA/Impuestos (16%)</span>
+                                    <span id="cart-tax">$0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total a Pagar</span>
+                                    <span id="cart-total" class="price">$0.00</span>
+                                </div>
+                                <button class="btn-checkout" id="btn-cart-checkout" disabled>
+                                    <i data-lucide="wallet"></i>
+                                    Proceder al Pago
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. INVENTORY & WASTES VIEW -->
+                <section class="view-panel" id="inventory-view">
+                    <div class="flex-header">
+                        <div class="title-group">
+                            <h2>Control de Inventario y Mermas</h2>
+                            <p>Administra tus productos, ingredientes y pérdidas por excedentes.</p>
+                        </div>
+                        <div class="inventory-actions">
+                            <button class="btn btn-primary" id="btn-add-product">
+                                <i data-lucide="plus"></i>
+                                Nuevo Producto
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inner tab navigation -->
+                    <div class="tabs-sub">
+                        <button class="tab-sub-btn active" data-sub="sub-inventory">Productos</button>
+                        <button class="tab-sub-btn" data-sub="sub-waste">Mermas / Pérdidas</button>
+                    </div>
+
+                    <!-- Tab 1: Catalogue of Products -->
+                    <div class="sub-panel active" id="sub-inventory">
+                        <div class="pos-filter-bar" style="margin-bottom: 20px;">
+                            <div class="pos-search-wrapper" style="max-width: 400px;">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="inventory-search-input" placeholder="Buscar por nombre, código o categoría...">
+                            </div>
+                            <div class="pos-categories" id="inventory-category-filters">
+                                <button class="category-tab active" data-category="all">Todos</button>
+                                <button class="category-tab" data-category="Panes">Panes</button>
+                                <button class="category-tab" data-category="Pasteles">Pasteles</button>
+                                <button class="category-tab" data-category="Cafetería">Cafetería</button>
+                                <button class="category-tab" data-category="Repostería">Repostería</button>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="table-responsive">
+                                <table class="custom-table" id="table-inventory">
+                                    <thead>
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Categoría</th>
+                                            <th>Costo Compra</th>
+                                            <th>Precio Venta</th>
+                                            <th>Margen</th>
+                                            <th>Stock Actual</th>
+                                            <th>Estado Stock</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inventory-table-body">
+                                        <!-- Dynamic product list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Wastes (Mermas) -->
+                    <div class="sub-panel" id="sub-waste">
+                        <div class="grid-stats" style="margin-bottom: 24px;">
+                            <div class="stat-card" style="background-color: var(--bg-sidebar);">
+                                <div class="stat-info">
+                                    <span class="label">Mermas del Mes</span>
+                                    <span class="value" id="waste-total-month">$0.00</span>
+                                    <span class="sub-label">Pérdida monetaria acumulada</span>
+                                </div>
+                                <div class="stat-icon danger" style="background-color: rgba(239, 68, 68, 0.1);">
+                                    <i data-lucide="trending-down"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="background-color: var(--bg-sidebar);">
+                                <div class="stat-info">
+                                    <span class="label">Piezas Desechadas</span>
+                                    <span class="value" id="waste-total-qty">0 piezas</span>
+                                    <span class="sub-label">Unidades totales no vendidas</span>
+                                </div>
+                                <div class="stat-icon warning" style="background-color: rgba(245, 158, 11, 0.1);">
+                                    <i data-lucide="archive"></i>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: flex-end;">
+                                <button class="btn btn-primary" id="btn-register-waste">
+                                    <i data-lucide="alert-octagon"></i>
+                                    Registrar Merma Diaria
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3><i data-lucide="trash-2"></i> Registro Histórico de Desperdicios / Mermas</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="custom-table" id="table-wastes">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Costo Unitario</th>
+                                            <th>Total Pérdida</th>
+                                            <th>Motivo / Observación</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="waste-table-body">
+                                        <!-- Dynamic wastes list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SPECIAL ORDERS VIEW -->
+                <section class="view-panel" id="orders-view">
+                    <div class="flex-header">
+                        <div class="title-group">
+                            <h2>Pedidos Especiales y Banquetes</h2>
+                            <p>Gestiona los pasteles personalizados y pedidos anticipados con calendario de entrega.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btn-new-order">
+                            <i data-lucide="plus-circle"></i>
+                            Nuevo Pedido
+                        </button>
+                    </div>
+
+                    <!-- Kanban Board -->
+                    <div class="kanban-board">
+                        <!-- Column 1: Pendiente -->
+                        <div class="kanban-col">
+                            <div class="kanban-col-header">
+                                <h4><i data-lucide="clock" style="color: var(--warning); width:16px;"></i> Pendientes</h4>
+                                <span class="kanban-count" id="count-pending">0</span>
+                            </div>
+                            <div class="kanban-cards" id="col-pending">
+                                <!-- Dynamic cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 2: En Preparación -->
+                        <div class="kanban-col">
+                            <div class="kanban-col-header">
+                                <h4><i data-lucide="chef-hat" style="color: var(--info); width:16px;"></i> En Horno / Decorando</h4>
+                                <span class="kanban-count" id="count-prep">0</span>
+                            </div>
+                            <div class="kanban-cards" id="col-prep">
+                                <!-- Dynamic cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Listo para Recoger -->
+                        <div class="kanban-col">
+                            <div class="kanban-col-header">
+                                <h4><i data-lucide="smile" style="color: var(--success); width:16px;"></i> Listo para Recoger</h4>
+                                <span class="kanban-count" id="count-ready">0</span>
+                            </div>
+                            <div class="kanban-cards" id="col-ready">
+                                <!-- Dynamic cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Entregado -->
+                        <div class="kanban-col">
+                            <div class="kanban-col-header">
+                                <h4><i data-lucide="check-circle-2" style="color: var(--text-muted); width:16px;"></i> Entregado</h4>
+                                <span class="kanban-count" id="count-delivered">0</span>
+                            </div>
+                            <div class="kanban-cards" id="col-delivered">
+                                <!-- Dynamic cards -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. SETTINGS VIEW -->
+                <section class="view-panel" id="settings-view">
+                    <div class="flex-header">
+                        <div class="title-group">
+                            <h2>Configuración del Sistema</h2>
+                            <p>Ajustes generales de la panadería, impuestos y mantenimiento de base de datos.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <!-- Bakery configuration form -->
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3><i data-lucide="store"></i> Información del Negocio</h3>
+                            </div>
+                            <form id="form-settings-bakery">
+                                <div class="form-group">
+                                    <label for="settings-store-name">Nombre de la Panadería</label>
+                                    <input type="text" id="settings-store-name" value="PANADERIA ESPEJO">
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-store-address">Dirección Comercial</label>
+                                    <input type="text" id="settings-store-address" value="Av. Trigo Dorado #123, Col. Centro">
+                                </div>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="settings-currency">Moneda</label>
+                                        <select id="settings-currency">
+                                            <option value="PEN" selected>Sol Peruano (S/.)</option>
+                                            <option value="MXN">Peso Mexicano ($)</option>
+                                            <option value="USD">Dólar Americano (US$)</option>
+                                            <option value="COP">Peso Colombiano ($)</option>
+                                            <option value="EUR">Euro (€)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="settings-tax-rate">Impuesto de Venta (%)</label>
+                                        <input type="number" id="settings-tax-rate" value="16" min="0" max="100">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
+                                    <i data-lucide="save"></i>
+                                    Guardar Cambios
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- System tools & data resets -->
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3><i data-lucide="database"></i> Datos y Mantenimiento</h3>
+                            </div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                                    Puedes reiniciar la base de datos a sus valores iniciales si deseas hacer pruebas con productos precargados, ventas simuladas y pedidos de prueba.
+                                </p>
+                                
+                                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                    <button class="btn btn-primary" id="btn-seed-data">
+                                        <i data-lucide="refresh-cw"></i>
+                                        Cargar Datos de Prueba (Semilla)
+                                    </button>
+                                    <button class="btn btn-danger" id="btn-clear-data">
+                                        <i data-lucide="trash-2"></i>
+                                        Borrar Todos los Datos
+                                    </button>
+                                </div>
+                                
+                                <hr style="border: 0; border-top: 1px solid var(--border); margin: 8px 0;">
+                                
+                                <div style="font-size: 0.85rem; color: var(--text-muted);">
+                                    <p><strong>Ubicación de almacenamiento:</strong> Navegador Local (LocalStorage)</p>
+                                    <p><strong>Espacio utilizado:</strong> ~<span id="storage-used-kb">0</span> KB</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODALS SECTION ================= -->
+
+    <!-- Modal 1: Product Form (Add/Edit) -->
+    <div class="modal-overlay" id="modal-product">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Agregar Nuevo Producto</h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-product">
+                <input type="hidden" id="product-id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="product-name-input">Nombre del Producto</label>
+                        <input type="text" id="product-name-input" required placeholder="Ej. Baguette Tradicional">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="product-category-input">Categoría</label>
+                        <select id="product-category-input" required>
+                            <option value="Panes">Panes</option>
+                            <option value="Pasteles">Pasteles</option>
+                            <option value="Cafetería">Cafetería</option>
+                            <option value="Repostería">Repostería</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="product-cost-input">Costo de Compra (Ingredientes)</label>
+                            <input type="number" id="product-cost-input" required step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-price-input">Precio de Venta</label>
+                            <input type="number" id="product-price-input" required step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="product-stock-input">Stock Inicial</label>
+                            <input type="number" id="product-stock-input" required min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-min-stock-input">Stock Mínimo (Alerta)</label>
+                            <input type="number" id="product-min-stock-input" required min="0" value="5" placeholder="5">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-product">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Waste (Merma) Form -->
+    <div class="modal-overlay" id="modal-merma">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Registrar Merma de Producto</h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-merma">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="merma-product-id">Producto Seleccionado</label>
+                        <select id="merma-product-id" required>
+                            <!-- Dynamic product list -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="merma-qty">Cantidad a Desechar</label>
+                            <input type="number" id="merma-qty" required min="1" placeholder="Ej. 10">
+                        </div>
+                        <div class="form-group">
+                            <label for="merma-reason">Razón de la Merma</label>
+                            <select id="merma-reason" required>
+                                <option value="Exceso de producción / Vencimiento">Vencimiento / No vendido</option>
+                                <option value="Defecto de cocción / Quemado">Defecto de cocción / Quemado</option>
+                                <option value="Daño físico / Caída">Daño físico / Caída</option>
+                                <option value="Prueba / Degustación">Prueba / Degustación</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="merma-notes">Notas / Observaciones adicionales</label>
+                        <textarea id="merma-notes" placeholder="Detalla aquí cualquier observación..." rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Registrar Pérdida</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Custom Special Order Form -->
+    <div class="modal-overlay" id="modal-order">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="order-modal-title">Registrar Pedido de Repostería</h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-order">
+                <input type="hidden" id="order-id">
+                <div class="modal-body">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="order-client-name">Nombre del Cliente</label>
+                            <input type="text" id="order-client-name" required placeholder="Ej. María López">
+                        </div>
+                        <div class="form-group">
+                            <label for="order-client-phone">Teléfono de Contacto</label>
+                            <input type="tel" id="order-client-phone" required placeholder="Ej. 555-0199">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-details-input">Descripción del Pedido (Detalles del pastel/pan, diseño, sabor)</label>
+                        <textarea id="order-details-input" required rows="3" placeholder="Ej. Pastel de chocolate de 2 pisos, relleno de fresa, decorado con merengue azul y temática de dinosaurios."></textarea>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="order-delivery-date">Fecha y Hora de Entrega</label>
+                            <input type="datetime-local" id="order-delivery-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="order-status">Estado del Pedido</label>
+                            <select id="order-status">
+                                <option value="pending">Pendiente</option>
+                                <option value="prep">En Preparación</option>
+                                <option value="ready">Listo para recoger</option>
+                                <option value="delivered">Entregado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="order-total-price">Costo Total</label>
+                            <input type="number" id="order-total-price" required step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="order-advance-payment">Anticipo / Abono</label>
+                            <input type="number" id="order-advance-payment" required step="0.01" min="0" value="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Saldo Pendiente</label>
+                            <input type="text" id="order-balance-due" value="$0.00" readonly style="background-color: var(--bg-sidebar); font-weight: bold; color: var(--danger);">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-order">Registrar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Cash Drawer Checkout Form -->
+    <div class="modal-overlay" id="modal-checkout">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3>Finalizar Venta</h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                
+                <!-- Payment Method Select -->
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 8px;">Método de Pago</label>
+                <div class="payment-selector" id="checkout-payment-methods">
+                    <div class="payment-method active" data-method="Efectivo">
+                        <i data-lucide="banknote"></i>
+                        <span>Efectivo</span>
+                    </div>
+                    <div class="payment-method" data-method="Tarjeta">
+                        <i data-lucide="credit-card"></i>
+                        <span>Tarjeta</span>
+                    </div>
+                    <div class="payment-method" data-method="Transferencia">
+                        <i data-lucide="wallet-cards"></i>
+                        <span>Transferencia</span>
+                    </div>
+                </div>
+
+                <div class="checkout-calc">
+                    <div class="calc-row total">
+                        <span>Total Compra</span>
+                        <span id="checkout-total-price">$0.00</span>
+                    </div>
+                    <div class="form-group" id="cash-received-container" style="margin-top: 12px; margin-bottom: 12px;">
+                        <label for="checkout-cash-received">Efectivo Recibido</label>
+                        <input type="number" id="checkout-cash-received" class="cash-received-input" step="0.50" min="0" placeholder="0.00">
+                    </div>
+                    <div class="calc-row change" id="checkout-change-row">
+                        <span>Cambio a Entregar</span>
+                        <span id="checkout-change-value">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel-btn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-complete-payment">
+                    <i data-lucide="check"></i>
+                    Cobrar e Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Ticket Receipt Layout -->
+    <div class="modal-overlay" id="modal-ticket">
+        <div class="modal-card" style="max-width: 360px; background-color: #f8f9fa;">
+            <div class="modal-header" style="background-color: var(--bg-card);">
+                <h3>Ticket de Venta</h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 16px;">
+                <!-- Simulated Ticket Render -->
+                <div class="ticket-container" id="ticket-print-area">
+                    <div class="ticket-header">
+                        <div class="ticket-title" id="ticket-store-name">PANADERIA ESPEJO</div>
+                        <div style="font-size: 0.75rem;" id="ticket-store-address">Av. Trigo Dorado #123, Col. Centro</div>
+                        <div style="font-size: 0.75rem;">Tel: 555-0123</div>
+                    </div>
+                    <div class="ticket-divider"></div>
+                    <div class="ticket-info">
+                        <div id="ticket-date">Fecha: 00/00/0000 00:00</div>
+                        <div id="ticket-number">Ticket: #00001</div>
+                        <div id="ticket-payment-type">Pago: Efectivo</div>
+                    </div>
+                    <div class="ticket-divider"></div>
+                    <table class="ticket-items-table" id="ticket-items-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Desc.</th>
+                                <th style="width: 15%; text-align: center;">Cant.</th>
+                                <th style="width: 35%; text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic items -->
+                        </tbody>
+                    </table>
+                    <div class="ticket-divider"></div>
+                    <div class="ticket-totals">
+                        <div>SUBTOTAL: <span id="ticket-subtotal-val">$0.00</span></div>
+                        <div style="font-weight: 500; font-size: 0.8rem;">IVA (16%): <span id="ticket-tax-val">$0.00</span></div>
+                        <div style="font-size: 1.05rem; margin-top: 4px;">TOTAL: <span id="ticket-total-val">$0.00</span></div>
+                        <div style="font-weight: 500; font-size: 0.8rem; margin-top: 4px;" id="ticket-rec-row">RECIBIDO: <span id="ticket-received-val">$0.00</span></div>
+                        <div style="font-weight: 500; font-size: 0.8rem;" id="ticket-change-row">CAMBIO: <span id="ticket-change-val">$0.00</span></div>
+                    </div>
+                    <div class="ticket-divider"></div>
+                    <div class="ticket-footer">
+                        <div>¡GRACIAS POR SU COMPRA!</div>
+                        <div>Pan fresco todos los días</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel-btn">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="btn-print-action">
+                    <i data-lucide="printer"></i>
+                    Imprimir Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script File -->
+    <script src="script.js"></script>
+</body>
+</html>
